@@ -1,0 +1,11 @@
+{
+  "name": "pystand",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "wrangler": "4.171.1"
+  }
+}
