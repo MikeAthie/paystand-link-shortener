@@ -30,11 +30,13 @@ def validate_destination(value):
         port = parts.port
         if not hostname or "@" in parts.netloc or parts.netloc.endswith(":"):
             raise ValueError
-        redirect_location(url)
+        serialized = URL.new(url)
+        if not serialized.hostname or not serialized.href.isascii():
+            raise ValueError
     except (JsException, ValueError) as error:
         raise ValueError("Enter a valid host and port without a username or password.") from error
 
-    authority = f"[{hostname}]" if ":" in hostname else hostname
+    authority = serialized.hostname
     if port is not None and port != DEFAULT_PORTS[parts.scheme]:
         authority += ":" + parts.netloc.rsplit(":", 1)[1]
 
