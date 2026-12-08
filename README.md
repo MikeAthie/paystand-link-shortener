@@ -20,6 +20,8 @@ Open the local URL printed by Wrangler, typically `http://localhost:8787`. Paste
 
 ## Core verification
 
+- Ran the documented setup from a fresh local clone. The Worker served the UI, created a link on an empty D1 database, and listed one click after its redirect.
+
 - Built and type-checked the frontend. A real Chromium session at 360 px created a link, followed it to a local HTTP destination, and saw the count update. It also exercised clipboard copy, the new-tab action, invalid input, and a readable 404.
 - Exercised the real local Worker and D1. Six concurrent create requests for one destination returned one 201 and five 200s for the same row. Ten concurrent redirects added ten clicks. HEAD added zero. Equivalent URLs reused the first saved spelling, while different fragments separated the links.
 - Stopped the Worker, confirmed its port was closed, and restarted against the same local D1 directory. Two previously created links kept their codes, destinations, and counts of one and ten.
@@ -33,3 +35,5 @@ uv run --locked python -m unittest discover -s tests/storage -v
 ```
 
 The HTTP tests use a disposable local database because they create fixture links. The full contract suites include the custom-name milestone.
+
+The verified core checkout reported zero findings from `npm audit --omit=dev`. The full audit reported 18 moderate findings in test tooling.
