@@ -4,6 +4,8 @@
 
 Paste an HTTP(S) destination, create a short link, open it, and return to see its click count. To try the custom-link feature, paste the same destination again and choose **Change short link**. The old address remains usable and both addresses contribute to one count. The demo is a public, shared workspace. Use a sample URL you are comfortable sharing.
 
+**How Kort evolved.** [Empty scaffold](https://github.com/MikeAthie/paystand-link-shortener/commit/ebf4db73b040ba1fff38341840231aa9f234d4c5) → [design](https://github.com/MikeAthie/paystand-link-shortener/commit/973531ec2c9eb690947321d687980896b6e3f78e) → [HTTP and storage contract tests](https://github.com/MikeAthie/paystand-link-shortener/commit/6a6b8b621e01afd50ea1e4b851b5c8ac16f97d12) → [generated-link core](https://github.com/MikeAthie/paystand-link-shortener/commit/01d2fe01e8befaf55396d7560875a8e08dcb99a9) → [custom names and revision-guarded renames](https://github.com/MikeAthie/paystand-link-shortener/commit/c524cea5935e38156a53b6433da20105326577f7) → [live Worker and browser verification](https://github.com/MikeAthie/paystand-link-shortener/commit/eac1538a487f2f45d8d0b0bc64895f346149aeae). [PR #1](https://github.com/MikeAthie/paystand-link-shortener/pull/1) brought those stages together and preserved the individual commits.
+
 ![Kort follows a short link and refreshes its click count](docs/kort-redirect-preview.gif)
 
 # Kort
