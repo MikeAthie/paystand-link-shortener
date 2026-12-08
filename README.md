@@ -37,3 +37,19 @@ uv run --locked python -m unittest discover -s tests/storage -v
 The HTTP tests use a disposable local database because they create fixture links. The full contract suites include the custom-name milestone.
 
 The verified core checkout reported zero findings from `npm audit --omit=dev`. The full audit reported 18 moderate findings in test tooling.
+
+## CI and delivery
+
+GitHub Actions runs the frontend and Worker checks on pull requests into main and on pushes to main. The frontend job type-checks and builds the app, runs core client tests, and exercises the core flow in Chromium. The backend job runs the storage suite and starts a disposable local D1 Worker twice to check creation, validation, concurrent redirects, and persistence.
+
+After both jobs pass, the workflow publishes frontend and Worker bundle artifacts to the run. The Worker bundle includes its D1 migrations. Packaging uses Wrangler's dry run and needs no Cloudflare account or credentials. The full contract suites include custom links, which are outside this core milestone.
+
+Run the same core checks locally after installing dependencies and building the frontend:
+
+```sh
+npm run typecheck
+npm run test:unit:core
+npm run test:frontend:core
+uv run --locked python -m unittest discover -s tests/storage -v
+uv run --locked python tests/http/check_core.py
+```

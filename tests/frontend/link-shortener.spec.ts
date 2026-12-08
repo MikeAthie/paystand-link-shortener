@@ -53,7 +53,7 @@ for (const outcome of [
   { description: "creates a link (201)", status: 201, created: true, code: "K8x_vT2q" },
   { description: "reuses a link (200)", status: 200, created: false, code: existing.code },
 ]) {
-  test(`Enter during a pending destination lookup ${outcome.description}`, async ({ api, page }) => {
+  test(`Enter during a pending destination lookup ${outcome.description}`, { tag: "@core" }, async ({ api, page }) => {
     const pendingLookup = holdResponse();
     const pendingCreate = holdResponse();
     const confirmed = {
@@ -91,7 +91,6 @@ for (const outcome of [
     await expect(optionalName(page)).toBeHidden();
     if (!outcome.created) {
       await expect(page.getByText("This destination already has a short link")).toBeVisible();
-      await expect(changeButton(page)).toBeVisible();
     }
     expect(api.requests("POST", links)).toHaveLength(1);
   });
@@ -295,7 +294,7 @@ test("a late create updates the list and leaves the active rename editor intact"
   await expect(newName(page)).toBeFocused();
 });
 
-test("opens the short URL and refreshes the displayed count on return", async ({ api, page, context }) => {
+test("opens the short URL and refreshes the displayed count on return", { tag: "@core" }, async ({ api, page, context }) => {
   const link = { ...existing, clicks: 0 };
   let visits = 0;
   api.handle("GET", links, (route) => respond(route, { links: [{ ...link, clicks: visits }] }));

@@ -82,7 +82,7 @@ describe("link API client", () => {
     await expect(request.json()).resolves.toStrictEqual({ destination_url: link.destination_url });
   });
 
-  test("sends a nonblank custom code with the original destination", async () => {
+  test("[custom] sends a nonblank custom code with the original destination", async () => {
     const confirmed = { ...link, code: "spring-demo" };
     jest.mocked(fetch).mockResolvedValueOnce(Response.json({ link: confirmed, created: true }, { status: 201 }));
 
