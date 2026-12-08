@@ -40,11 +40,11 @@ def expect_status(response, expected):
 def stop_worker(process):
     if os.name == "nt":
         if process.poll() is None:
+            # The process tree can shrink during taskkill. Verify exit and port closure below.
             subprocess.run(
                 ["taskkill", "/pid", str(process.pid), "/t", "/f"],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-                check=True,
                 timeout=15,
             )
     else:
