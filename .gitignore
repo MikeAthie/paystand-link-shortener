@@ -9,3 +9,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/test-results/
+/.venv-workers/
+/python_modules/
