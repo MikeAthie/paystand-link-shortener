@@ -8,9 +8,11 @@
     "@playwright/test": "1.65.2",
     "@swc/core": "1.16.30",
     "@swc/jest": "0.2.39",
+    "@testing-library/dom": "10.4.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "wrangler": "4.171.1"
@@ -25,7 +27,7 @@
     "build": "vite build",
     "typecheck": "tsc -p frontend/tsconfig.json",
     "test:unit": "jest",
-    "test:unit:core": "jest --ci --runInBand --testNamePattern \"^(?!.*\\[custom\\])\"",
-    "test:frontend:core": "playwright test --grep @core"
+    "test:integration": "uv run --locked python tests/http/check_acceptance.py integration",
+    "test:e2e": "uv run --locked python tests/http/check_acceptance.py browser"
   }
 }

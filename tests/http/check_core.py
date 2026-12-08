@@ -91,9 +91,23 @@ def running_worker(port, state):
             passed = True
         finally:
             stop_worker(process)
-            if not passed:
+            closed = wait_for_close(port)
+            if not (passed and closed):
                 log.seek(0)
                 print(log.read(), flush=True)
+            if not closed:
+                raise RuntimeError("Local Worker kept listening after shutdown.")
+
+
+def wait_for_close(port):
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        with socket.socket() as listener:
+            listener.settimeout(0.2)
+            if listener.connect_ex(("127.0.0.1", port)) != 0:
+                return True
+        time.sleep(0.1)
+    return False
 
 
 def check_core(port, state):
@@ -101,7 +115,7 @@ def check_core(port, state):
     location = "https://example.org/events?tag=one&tag=two#Agenda"
     with running_worker(port, state):
         _, page = expect_status(request(port, "GET", "/"), 200)
-        assert b"<title>Pystand" in page
+        assert b"<title>Kort" in page
         _, empty = expect_status(request(port, "GET", "/api/links"), 200)
         assert json.loads(empty) == {"links": []}
 
@@ -143,19 +157,37 @@ def check_core(port, state):
     print("Core Worker flow passed. One destination and exactly 10 clicks persisted across restart.")
 
 
-def main():
+@contextmanager
+def isolated_state():
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
 
-    with tempfile.TemporaryDirectory(prefix="pystand-ci-") as directory:
-        state = Path(directory) / "d1"
+    directory = tempfile.TemporaryDirectory(prefix="pystand-ci-")
+    try:
+        state = Path(directory.name) / "d1"
         subprocess.run(
             [*PYWRANGLER, "d1", "migrations", "apply", "shortener", "--local", "--persist-to", str(state)],
             check=True,
             timeout=90,
             env=ENV,
         )
+        yield port, state
+    finally:
+        # Windows can briefly retain the D1 SQLite handle after process-tree shutdown.
+        deadline = time.monotonic() + 8
+        while True:
+            try:
+                directory.cleanup()
+                break
+            except PermissionError:
+                if os.name != "nt" or time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.25)
+
+
+def main():
+    with isolated_state() as (port, state):
         check_core(port, state)
 
 

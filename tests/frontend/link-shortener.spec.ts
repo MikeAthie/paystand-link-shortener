@@ -16,7 +16,7 @@ const existing: Link = {
 const destination = (page: Page) => page.getByRole("textbox", { name: "Destination URL", exact: true });
 const optionalName = (page: Page) => page.getByRole("textbox", { name: /Custom short link/ });
 const newName = (page: Page) => page.getByRole("textbox", { name: "New short link", exact: true });
-const createButton = (page: Page) => page.getByRole("button", { name: "Create short link", exact: true });
+const createButton = (page: Page) => page.getByRole("button", { name: "Shorten link", exact: true });
 const changeButton = (page: Page) => page.getByRole("button", { name: "Change short link", exact: true });
 const saveButton = (page: Page) => page.getByRole("button", { name: "Save changes", exact: true });
 
@@ -53,7 +53,7 @@ for (const outcome of [
   { description: "creates a link (201)", status: 201, created: true, code: "K8x_vT2q" },
   { description: "reuses a link (200)", status: 200, created: false, code: existing.code },
 ]) {
-  test(`Enter during a pending destination lookup ${outcome.description}`, { tag: "@core" }, async ({ api, page }) => {
+  test(`Enter during a pending destination lookup ${outcome.description}`, async ({ api, page }) => {
     const pendingLookup = holdResponse();
     const pendingCreate = holdResponse();
     const confirmed = {
@@ -91,6 +91,7 @@ for (const outcome of [
     await expect(optionalName(page)).toBeHidden();
     if (!outcome.created) {
       await expect(page.getByText("This destination already has a short link")).toBeVisible();
+      await expect(changeButton(page)).toBeVisible();
     }
     expect(api.requests("POST", links)).toHaveLength(1);
   });
@@ -248,7 +249,11 @@ test("keeps a stale two-tab rename draft and its captured revision across list r
   await expect(openAction(otherTab, newCurrent.code)).toBeVisible();
   await expect(newName(otherTab)).toHaveValue(draft);
   await saveButton(otherTab).click();
-  await expect(otherTab.getByText(/review.*(?:latest|current)|(?:latest|current).*review/i)).toBeVisible();
+  await expect(otherTab.getByRole("alert").filter({
+    hasText: /review.*(?:latest|current)|(?:latest|current).*review/i,
+  })).toBeVisible();
+  await expect(otherTab.getByRole("button", { name: /Review latest/i })).toBeVisible();
+  await expect(saveButton(otherTab)).toBeDisabled();
   await expect(newName(otherTab)).toHaveValue(draft);
   await expect(openAction(otherTab, newCurrent.code)).toBeVisible();
   expect(api.requests("PATCH", patchPath).map((request) => request.postDataJSON())).toEqual([
@@ -294,7 +299,7 @@ test("a late create updates the list and leaves the active rename editor intact"
   await expect(newName(page)).toBeFocused();
 });
 
-test("opens the short URL and refreshes the displayed count on return", { tag: "@core" }, async ({ api, page, context }) => {
+test("opens the short URL and refreshes the displayed count on return", async ({ api, page, context }) => {
   const link = { ...existing, clicks: 0 };
   let visits = 0;
   api.handle("GET", links, (route) => respond(route, { links: [{ ...link, clicks: visits }] }));
